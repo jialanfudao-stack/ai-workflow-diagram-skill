@@ -1,0 +1,57 @@
+flowchart LR
+  %% AI並列タスク管理 アローダイアグラム：占いサイト立ち上げワークフロー
+  %% クリティカルパス: H1(15m) ==> A2(35m) ==> A3(20m) ==> G1(10m) ==> H3(15m) ==> H4(5m) ==> A4(10m) ==> G2(10m) ==> E0 = 合計120分（直列175分から約31%短縮）
+
+  subgraph HUMAN["🙋 人間ゲート（判断・秘密操作・必須承認）"]
+    H1["H1｜人間判断 (15分)<br/>企画・占術方針の決定<br/>・占術(タロット+生年月日)選定<br/>・世界観トーン決定<br/>・無料/有料導線の確定"]
+    H2["H2｜人間操作 (25分)<br/>外部契約・秘密キー発行<br/>・独自ドメイン取得/DNS準備<br/>・決済テストAPI鍵発行<br/>・解析タグ/SNS準備"]
+    H3["H3｜人間判断 (15分)<br/>実機レビュー・文言確認<br/>・スマホ実機で鑑定体験確認<br/>・結果表現と誤字を検品<br/>・決済テスト遷移を確認"]
+    H4["H4｜本番必須承認 (5分)<br/>本番公開・課金切替承認<br/>・本番決済キー切替の許可<br/>・独自ドメイン本番公開GO<br/>・告知ポスト最終承認"]
+  end
+
+  subgraph AI["🤖 AI 自律タスク（並列実行・結合・デプロイ）"]
+    A1["A1｜AI Agent A (30分)<br/>UI画面・カード演出実装<br/>・入力/結果/課金UI構築<br/>・タロット演出/スマホ対応<br/>・OGPシェア画像生成機能"]
+    A2["A2｜AI Agent B (35分)<br/>占いロジック・結果DB生成<br/>・生年月日/運勢計算実装<br/>・結果文言と助言DB作成<br/>・規約/特商法ページ生成"]
+    A3["A3｜AI自律 (20分)<br/>決済結合・ビルド統合<br/>・H2テスト鍵を環境変数設定<br/>・UI/ロジック/決済を結合<br/>・ステージングへ配置"]
+    A4["A4｜AI自律 (10分)<br/>本番デプロイ・公開実行<br/>・本番反映とSSL有効化<br/>・サイトマップ/監視設定<br/>・公開告知の下書き出力"]
+  end
+
+  subgraph VERIFY["⚙️ 検証・完了ゲート（自動試験・実機疎通）"]
+    G1["G1｜自動検証 (10分)<br/>自動テスト・品質検証<br/>・計算/課金E2Eテスト<br/>・スマホ表示と速度計測<br/>・リンク切れ/OGP確認"]
+    G2["G2｜実機検証 (10分)<br/>本番疎通・決済動作確認<br/>・本番URL/HTTPS/OGP確認<br/>・課金疎通とログ監視<br/>・異常時ロールバック待機"]
+    E0(["E0｜完了ゴール<br/>占いサイト本番稼働<br/>・全機能と決済が正常稼働<br/>・監視アラート稼働確認<br/>・運用フェーズへ移行"])
+  end
+
+  %% 並列実行ゾーン（H2 / A1 / A2 を同時進行）
+  H1 --> H2
+  H1 --> A1
+  H1 ==> A2
+
+  %% 合流・結合〜検証〜承認〜公開（太矢印＝クリティカルパス）
+  H2 --> A3
+  A1 --> A3
+  A2 ==> A3
+  A3 ==> G1
+  G1 ==>|"検証OK"| H3
+  H3 ==> H4
+  H4 ==>|"承認GO"| A4
+  A4 ==> G2
+  G2 ==> E0
+
+  %% NG時の差し戻しループ（点線矢印）
+  G1 -. "NG: 修正再ビルド" .-> A3
+  H3 -. "NG: UI・文言修正" .-> A3
+  G2 -. "NG: ロールバック" .-> A4
+
+  %% スタイル定義
+  classDef human fill:#fff7ed,stroke:#ea580c,stroke-width:2.5px,color:#7c2d12;
+  classDef critical fill:#fff5f5,stroke:#dc2626,stroke-width:3.5px,color:#7f1d1d;
+  classDef ai fill:#eff6ff,stroke:#2563eb,stroke-width:2.5px,color:#0f172a;
+  classDef verify fill:#ecfdf5,stroke:#059669,stroke-width:2.5px,color:#064e3b;
+  classDef goal fill:#f0fdf4,stroke:#15803d,stroke-width:3.5px,color:#14532d;
+
+  class H1,H2,H3 human;
+  class H4 critical;
+  class A1,A2,A3,A4 ai;
+  class G1,G2 verify;
+  class E0 goal;

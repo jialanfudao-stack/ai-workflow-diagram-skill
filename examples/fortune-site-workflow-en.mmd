@@ -1,0 +1,57 @@
+flowchart LR
+  %% AI Parallel Task Arrow Diagram: Fortune-Telling Website Launch Workflow
+  %% Critical Path: H1(15m) ==> A2(35m) ==> A3(20m) ==> G1(10m) ==> H3(15m) ==> H4(5m) ==> A4(10m) ==> G2(10m) ==> E0 = 120 min (31% faster than 175 min serial)
+
+  subgraph HUMAN["Human Gates (Decisions, Keys & Mandatory Approvals)"]
+    H1["H1 | Human Decision (15m)<br/>Concept & Scope Setup<br/>- Choose Tarot + Birthdate flow<br/>- Set target audience & tone<br/>- Define free vs. paid funnel"]
+    H2["H2 | Human Ops (25m)<br/>Accounts & Secret Keys<br/>- Buy custom domain & prep DNS<br/>- Issue Stripe test API keys<br/>- Prep analytics & X account"]
+    H3["H3 | Human Review (15m)<br/>Device QA & Copy Check<br/>- Test reading UX on mobile<br/>- Proofread tone & accuracy<br/>- Verify test checkout flow"]
+    H4["H4 | Prod Approval - Required (5m)<br/>Prod Release & Billing GO<br/>- Approve live Stripe key swap<br/>- Approve custom domain cutover<br/>- Final sign-off on launch post"]
+  end
+
+  subgraph AI["AI Autonomous Tasks (Parallel Agents, Merge & Deploy)"]
+    A1["A1 | AI Agent A (30m)<br/>UI & Card Motion Build<br/>- Build input, result & pay UI<br/>- Add Tarot animation & mobile<br/>- Build dynamic OGP share card"]
+    A2["A2 | AI Agent B (35m)<br/>Fortune Logic & Copy DB<br/>- Code birthdate & logic engine<br/>- Author reading & advice DB<br/>- Draft Terms & Legal pages"]
+    A3["A3 | AI Auto - Merge Pt (20m)<br/>Payment & Build Merge<br/>- Wire H2 test keys via env<br/>- Merge UI, logic & checkout<br/>- Deploy staging preview URL"]
+    A4["A4 | AI Autonomous (10m)<br/>Production Deploy & Ops<br/>- Deploy to prod & enable SSL<br/>- Submit sitemap & set alerts<br/>- Draft launch announcement"]
+  end
+
+  subgraph VERIFY["Verification & Launch Gates (Auto QA & Live Check)"]
+    G1["G1 | Auto Verify Gate (10m)<br/>Automated QA & E2E Test<br/>- Run logic & checkout E2E<br/>- Audit mobile layout & speed<br/>- Check broken links & OGP"]
+    G2["G2 | Live Verify Gate (10m)<br/>Prod Smoke & Billing QA<br/>- Verify live URL, HTTPS & OGP<br/>- Confirm checkout & error logs<br/>- Keep instant rollback ready"]
+    E0(["E0 | Launch Goal<br/>Site Live in Production<br/>- All features & billing live<br/>- Monitoring & alerts active<br/>- Hand off to growth & iteration"])
+  end
+
+  %% Parallel Execution Zone (H2, A1, A2 run concurrently)
+  H1 --> H2
+  H1 --> A1
+  H1 ==> A2
+
+  %% Merge, QA, Approval & Launch (thick arrows = Critical Path)
+  H2 --> A3
+  A1 --> A3
+  A2 ==> A3
+  A3 ==> G1
+  G1 ==>|"Tests OK"| H3
+  H3 ==> H4
+  H4 ==>|"Approved GO"| A4
+  A4 ==> G2
+  G2 ==> E0
+
+  %% NG Rework Loops (dashed arrows)
+  G1 -. "NG: Fix & Rebuild" .-> A3
+  H3 -. "NG: Revise UI/Copy" .-> A3
+  G2 -. "NG: Rollback" .-> A4
+
+  %% Styles
+  classDef human fill:#fff7ed,stroke:#ea580c,stroke-width:2.5px,color:#7c2d12;
+  classDef critical fill:#fff5f5,stroke:#dc2626,stroke-width:3.5px,color:#7f1d1d;
+  classDef ai fill:#eff6ff,stroke:#2563eb,stroke-width:2.5px,color:#0f172a;
+  classDef verify fill:#ecfdf5,stroke:#059669,stroke-width:2.5px,color:#064e3b;
+  classDef goal fill:#f0fdf4,stroke:#15803d,stroke-width:3.5px,color:#14532d;
+
+  class H1,H2,H3 human;
+  class H4 critical;
+  class A1,A2,A3,A4 ai;
+  class G1,G2 verify;
+  class E0 goal;
